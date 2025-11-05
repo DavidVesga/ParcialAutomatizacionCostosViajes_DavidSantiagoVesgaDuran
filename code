@@ -1,0 +1,97 @@
+#include <iostream>
+#include <iomanip>
+#include <string>
+using namespace std;
+
+const int MAX_CONDUCTORES = 10;
+const int MAX_VIAJES = 10;
+
+double validarDato(string mensaje) {
+    double valor;
+    do {
+        cout << mensaje;
+        cin >> valor;
+        if (valor < 0)
+            cout << " Error: el valor no puede ser negativo. Intenta de nuevo.\n";
+    } while (valor < 0);
+    return valor;
+}
+
+double calcularTotal(double distancias[], double costos[], int numViajes) {
+    double total = 0;
+    for (int i = 0; i < numViajes; i++) {
+        total += distancias[i] * costos[i];
+    }
+    return total;
+}
+
+double promedioDistancia(double distancias[], int numViajes) {
+    double suma = 0;
+    for (int i = 0; i < numViajes; i++) {
+        suma += distancias[i];
+    }
+    return (numViajes > 0) ? suma / numViajes : 0;
+}
+
+int main() {
+    int numConductores;
+    cout << "=== Sistema de Calculo de Costos - TransLogic S.A. ===\n";
+    numConductores = (int)validarDato("Ingrese la cantidad de conductores (max 10): ");
+    if (numConductores > MAX_CONDUCTORES) numConductores = MAX_CONDUCTORES;
+
+    string nombres[MAX_CONDUCTORES];
+    double totales[MAX_CONDUCTORES] = {0};
+    double promedios[MAX_CONDUCTORES] = {0};
+
+    for (int i = 0; i < numConductores; i++) {
+        cout << "\n--- Conductor #" << (i + 1) << " ---\n";
+        cout << "Nombre: ";
+        cin.ignore();
+        getline(cin, nombres[i]);
+
+        int numViajes;
+        do {
+            cout << "Cantidad de viajes realizados (max 10): ";
+            cin >> numViajes;
+            if (numViajes < 0 || numViajes > MAX_VIAJES)
+                cout << " Valor inválido. Debe estar entre 0 y 10.\n";
+        } while (numViajes < 0 || numViajes > MAX_VIAJES);
+
+        double distancias[MAX_VIAJES], costos[MAX_VIAJES];
+
+        for (int j = 0; j < numViajes; j++) {
+            cout << "\nViaje " << (j + 1) << ":\n";
+            distancias[j] = validarDato("  Distancia (km): ");
+            costos[j] = validarDato("  Costo por km: ");
+        }
+
+        totales[i] = calcularTotal(distancias, costos, numViajes);
+        promedios[i] = promedioDistancia(distancias, numViajes);
+    }
+
+    double mayorIngreso = totales[0];
+    string conductorMayor = nombres[0];
+    for (int i = 1; i < numConductores; i++) {
+        if (totales[i] > mayorIngreso) {
+            mayorIngreso = totales[i];
+            conductorMayor = nombres[i];
+        }
+    }
+
+    cout << "\n\n=== Resumen Final ===\n";
+    cout << left << setw(20) << "Conductor"
+         << setw(15) << "Total Ganado"
+         << setw(20) << "Promedio Distancia\n";
+    cout << string(55, '-') << "\n";
+
+    for (int i = 0; i < numConductores; i++) {
+        cout << left << setw(20) << nombres[i]
+             << "$" << setw(14) << fixed << setprecision(2) << totales[i]
+             << setw(10) << fixed << setprecision(2) << promedios[i] << " km\n";
+    }
+
+    cout << "\n El conductor con mayor ingreso es: " << conductorMayor
+         << " con $" << fixed << setprecision(2) << mayorIngreso << endl;
+
+    return 0;
+}
